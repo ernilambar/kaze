@@ -257,6 +257,12 @@
     }
 
     let imageActive = $derived(ctx.active?.kind === 'image');
+    // hasDocument is false on the welcome screen, where no buffer is open. The
+    // status bar then shows no file type and no cursor position.
+    let hasDocument = $derived(ctx.active !== undefined);
+    // showCursor keeps the position off image tabs, which replace the editor
+    // surface and have no cursor of their own.
+    let showCursor = $derived(hasDocument && !imageActive);
     let previewActive = $derived(preview !== null && preview.id === ctx.activeId);
     // Either surface replaces the editor, which stays laid out behind it so a
     // text tab keeps its viewport. The welcome screen is the same layer when no
@@ -265,11 +271,17 @@
     let welcomeActive = $derived(ctx.active === undefined && !ctx.searchActive);
     let paneReplaced = $derived(viewerActive || ctx.searchActive || welcomeActive);
     let language = $derived(
-        imageActive
-            ? 'Image'
-            : ctx.active?.kind === 'diff'
-              ? 'Diff'
-              : languageLabel(ctx.active?.path ?? '', ctx.active?.content ?? '', ctx.active?.language ?? ''),
+        !hasDocument
+            ? ''
+            : imageActive
+              ? 'Image'
+              : ctx.active?.kind === 'diff'
+                ? 'Diff'
+                : languageLabel(
+                      ctx.active?.path ?? '',
+                      ctx.active?.content ?? '',
+                      ctx.active?.language ?? '',
+                  ),
     );
     // Monaco keeps its buffers while an image tab is showing, so switching back
     // to a text tab preserves edits. The idle buffer keeps the hidden editor
@@ -1418,6 +1430,7 @@
         {line}
         {column}
         {selectionLength}
+        showCursor={showCursor}
         {language}
         eol={ctx.active?.kind === 'text' ? ctx.active.eol : ''}
         indentation={indentationText}

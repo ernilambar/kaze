@@ -16,6 +16,9 @@ interface Props {
     // indentation is the active buffer's indent style and width, formatted
     // for display; empty for a tab with none to configure.
     indentation?: string;
+    // showCursor hides the position when no buffer is displayed: the welcome
+    // screen and image tabs have no cursor to report.
+    showCursor?: boolean;
     notice?: string;
     // imageSize is the natural pixel size of the image tab, formatted for
     // display; empty for text tabs.
@@ -42,6 +45,7 @@ let {
     eol = '',
     invalidUTF8 = false,
     indentation = '',
+    showCursor = true,
     notice = '',
     imageSize = '',
     branch = '',
@@ -99,7 +103,9 @@ let {
                 {#if changesCount > 0}<span class="statusbar__count">{changesCount}</span>{/if}
             </button>
         </div>
-        <span class="statusbar__position">{formatCursorPosition(line, column, selectionLength)}</span>
+        {#if showCursor}
+            <span class="statusbar__position">{formatCursorPosition(line, column, selectionLength)}</span>
+        {/if}
     </div>
     {#if notice !== ''}
         <span class="statusbar__notice">{notice}</span>
@@ -133,15 +139,17 @@ let {
                 onclick={() => onToggleEol?.()}
             >{lineEndingLabel(eol)}</button>
         {/if}
-        {#if onChangeLanguage}
-            <button
-                class="statusbar__action statusbar__language"
-                type="button"
-                title="Select Language Mode"
-                onclick={() => onChangeLanguage?.()}
-            >{language}</button>
-        {:else}
-            <span class="statusbar__language">{language}</span>
+        {#if language !== ''}
+            {#if onChangeLanguage}
+                <button
+                    class="statusbar__action statusbar__language"
+                    type="button"
+                    title="Select Language Mode"
+                    onclick={() => onChangeLanguage?.()}
+                >{language}</button>
+            {:else}
+                <span class="statusbar__language">{language}</span>
+            {/if}
         {/if}
     </div>
 </footer>
