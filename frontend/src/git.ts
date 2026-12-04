@@ -103,14 +103,12 @@ export async function readGitDiff(path: string): Promise<string> {
     return (await GetGitDiff(path)) ?? '';
 }
 
-// repoForPath picks the repository containing the active file, falling back to
-// the first root so the branch is still useful when nothing is open.
+// repoForPath picks the repository containing the active file. No match is
+// undefined: a file outside every repository has no branch to show, and with
+// nothing open there is no file to pick one from.
 export function repoForPath(repos: readonly GitRepo[], path: string): GitRepo | undefined {
-    if (repos.length === 0) {
-        return undefined;
-    }
     if (path === '') {
-        return repos[0];
+        return undefined;
     }
     let match: GitRepo | undefined;
     for (const repo of repos) {
@@ -118,7 +116,7 @@ export function repoForPath(repos: readonly GitRepo[], path: string): GitRepo | 
             match = repo;
         }
     }
-    return match ?? repos[0];
+    return match;
 }
 
 // branchLabel is what the status bar prints: the branch plus the counts that
@@ -135,6 +133,16 @@ export function branchLabel(repo: GitRepo | undefined): string {
         label += ` ↓${repo.behind}`;
     }
     return label;
+}
+
+// branchFor is the status bar's branch: the active file's repository, or the
+// workspace's only repository when no file is open. Several repositories with
+// no active file give no branch, because choosing one would be arbitrary.
+export function branchFor(repos: readonly GitRepo[], activeRepo: GitRepo | undefined): string {
+    if (activeRepo !== undefined) {
+        return branchLabel(activeRepo);
+    }
+    return repos.length === 1 ? branchLabel(repos[0]) : '';
 }
 
 // statusMark is the one-letter mark the explorer and the changes list show.

@@ -1,5 +1,5 @@
 import {
-    branchLabel,
+    branchFor,
     changedFolders,
     loadGitStatus,
     readGitBaseline,
@@ -48,7 +48,9 @@ export class GitController {
         repoForPath(this.repos, this.ctx.active?.path || this.ctx.active?.sourcePath || ''),
     );
 
-    branch = $derived(branchLabel(this.activeRepo));
+    // With no file open the branch is shown only when the workspace holds a
+    // single repository; picking from several would name an arbitrary one.
+    branch = $derived(branchFor(this.repos, this.activeRepo));
 
     // refreshGitStatus rereads the repositories behind the sidebar roots. It
     // runs when the workspace changes and after the app writes a file; a folder

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    branchFor,
     branchLabel,
     changePath,
     changedFolders,
@@ -32,6 +33,24 @@ describe('branchLabel', () => {
     });
 });
 
+describe('branchFor', () => {
+    it('prints the active repository branch', () => {
+        expect(branchFor([repo('/work'), repo('/work/nested', 'dev')], repo('/work/nested', 'dev'))).toBe('dev');
+    });
+
+    it('prints the only repository branch when no file is open', () => {
+        expect(branchFor([repo('/work/app', 'dev')], undefined)).toBe('dev');
+    });
+
+    it('is empty when no file is open and several repositories exist', () => {
+        expect(branchFor([repo('/work'), repo('/work/nested')], undefined)).toBe('');
+    });
+
+    it('is empty without repositories', () => {
+        expect(branchFor([], undefined)).toBe('');
+    });
+});
+
 describe('repoForPath', () => {
     const repos = [repo('/work'), repo('/work/nested')];
 
@@ -39,12 +58,12 @@ describe('repoForPath', () => {
         expect(repoForPath(repos, '/work/nested/src/file.ts')?.root).toBe('/work/nested');
     });
 
-    it('falls back to the outermost repository for a file outside both', () => {
-        expect(repoForPath(repos, '/elsewhere/file.ts')?.root).toBe('/work');
+    it('is undefined for a file outside every repository', () => {
+        expect(repoForPath(repos, '/elsewhere/file.ts')).toBeUndefined();
     });
 
-    it('uses the first repository when no file is open', () => {
-        expect(repoForPath(repos, '')?.root).toBe('/work');
+    it('is undefined when no file is open', () => {
+        expect(repoForPath(repos, '')).toBeUndefined();
     });
 
     it('is undefined when there are no repositories', () => {
