@@ -28,7 +28,7 @@ jobs:
       CGO_CFLAGS: "-mmacosx-version-min=15.0"
       CGO_LDFLAGS: "-mmacosx-version-min=15.0"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v6
         with:
