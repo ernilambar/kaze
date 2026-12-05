@@ -12,9 +12,10 @@ import raw from './fileIcons.json';
 // markdown icon instead of the book. Reapply those changes if the data is
 // regenerated.
 
-// A glyph from one of the fonts in `assets/`. `size`, `top` and `left` are the
+// A glyph from one of the fonts in `assets/`. `size` and `left` are the
 // per-icon tweaks the File Icons stylesheet applies to keep mixed families
-// aligned on a 16px grid.
+// aligned on a 16px grid. `top` is the baseline nudge it needs there; the tree
+// centers each glyph in a 16px box instead, so applying `top` would push it low.
 export interface FileIcon {
     glyph: string;
     family: string;

@@ -3,6 +3,7 @@
 ## X.X.X - YYYY-MM-DD
 - Changed: status bar hides file type and cursor when no tab is open
 - Fixed: status bar branch follows the active file
+- Fixed: sidebar and tab icons align with their labels
 
 ## 0.1.7 - 2026-11-28
 - Added: pinned tabs that stay left, survive relaunch

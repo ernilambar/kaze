@@ -196,7 +196,6 @@
                         style:color={iconStyle === 'monochrome' ? 'var(--fg-muted)' : icon.color}
                         style:font-family={icon.family}
                         style:font-size={`${icon.size}px`}
-                        style:top={`${icon.top}px`}
                         style:left={`${icon.left}px`}
                     >{icon.glyph}</span>
                 {/if}

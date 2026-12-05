@@ -336,7 +336,6 @@
                     style:color={iconStyle === 'monochrome' ? 'var(--fg-muted)' : folderGlyph.color}
                     style:font-family={folderGlyph.family}
                     style:font-size={`${folderGlyph.size}px`}
-                    style:top={`${folderGlyph.top}px`}
                     style:left={`${folderGlyph.left}px`}
                 >{folderGlyph.glyph}</span>
             {:else}
@@ -434,7 +433,6 @@
                                         style:color={iconStyle === 'monochrome' ? 'var(--fg-muted)' : icon.color}
                                         style:font-family={icon.family}
                                         style:font-size={`${icon.size}px`}
-                                        style:top={`${icon.top}px`}
                                         style:left={`${icon.left}px`}
                                     >{icon.glyph}</span>
                                     <span
