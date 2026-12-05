@@ -74,16 +74,8 @@ jobs:
         run: |
           archive="$APP_NAME-macos-arm64.zip"
           version="${GITHUB_REF_NAME#v}"
-          section="$(awk -v heading="## $version - " '
-            index($0, heading) == 1 { found = 1; next }
-            found && /^#/ { exit }
-            found { notes = notes $0 "\n" }
-            END { sub(/\n+$/, "\n", notes); printf "%s", notes }
-          ' CHANGELOG.md)"
-          if [ -z "$section" ]; then
-            echo "CHANGELOG.md has no section for $version" >&2
-            exit 1
-          fi
+          # Exits non-zero when the version is absent from CHANGELOG.md.
+          section="$(npx --yes @nilambar/flatlog@2.1.0 get-release-notes "$version")"
           # releases/latest is still the previous release; this tag's release comes next.
           previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
           {
