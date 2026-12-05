@@ -76,13 +76,15 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           # Exits non-zero when the version is absent from CHANGELOG.md.
           section="$(npx --yes @nilambar/flatlog@2.1.0 get-release-notes "$version")"
+          [ -n "$section" ] || { echo "no notes for $version" >&2; exit 1; }
           # releases/latest is still the previous release; this tag's release comes next.
+          # It skips prereleases and drafts, so the link is wrong for backport releases.
           previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
           {
             printf '%s\n' "$section"
             if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
-              printf '\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
-                "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME"
+              printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME"
             fi
           } > "$RUNNER_TEMP/release-notes.md"
           gh release create "$GITHUB_REF_NAME" \
