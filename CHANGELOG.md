@@ -1,6 +1,6 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 0.1.8 - 2026-12-05
 - Changed: status bar hides file type and cursor when no tab is open
 - Fixed: status bar branch follows the active file
 - Fixed: sidebar and tab icons align with their labels
