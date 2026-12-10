@@ -1,6 +1,6 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 0.1.9 - 2026-12-10
 - Changed: Duplicate asks for the copy's name instead of appending copy
 - Changed: sidebar visibility moves from Settings to session state
 
