@@ -4,7 +4,6 @@ import {
     CreateFile,
     CreateFolder,
     DuplicatePath,
-    DuplicatePathSuggestion,
     MovePath,
     RenamePath,
     TrashPath,
@@ -68,12 +67,6 @@ export async function createFolder(parent: string, name: string): Promise<FileTr
 // folder. The backend creates missing parent folders.
 export async function renamePath(path: string, target: string): Promise<FileTreeEntry> {
     return toFileTreeEntry(await RenamePath(path, target));
-}
-
-// duplicatePathSuggestion is the path Duplicate… offers first: the first free
-// " copy" name beside the source, which is what Finder names a duplicate.
-export async function duplicatePathSuggestion(path: string): Promise<string> {
-    return DuplicatePathSuggestion(path);
 }
 
 // duplicatePath copies to target, which reads like a rename target: a relative

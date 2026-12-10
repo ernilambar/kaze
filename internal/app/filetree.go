@@ -113,27 +113,12 @@ func (a *App) RenamePath(path, target string) (fileops.FileTreeResult, error) {
 	return fileops.TreeResult(next)
 }
 
-// DuplicatePathSuggestion is the path Duplicate… offers before the user edits
-// it: the first free " copy" name beside path, which is what Finder and VS Code
-// call a duplicate. It reads no more than the folder listings, so the dialog
-// opens with the name the backend would have picked on its own.
-func (a *App) DuplicatePathSuggestion(path string) (string, error) {
-	source := filepath.Clean(strings.TrimSpace(path))
-	if source == "" || source == "." {
-		return "", errors.New("no path to duplicate")
-	}
-	if _, err := os.Lstat(source); err != nil {
-		return "", fmt.Errorf("duplicate %s: %w", filepath.Base(source), err)
-	}
-	return fileops.UniqueCopyPath(source)
-}
-
 // DuplicatePath copies path to target, which reads like a rename target: a
 // relative path starts in the entry's own folder and missing folders are
-// created. A name already there is a refusal rather than an overwrite, because
-// the dialog shows the free name the copy will get and a taken one means the
-// user typed over something else. A directory is copied whole, so the duplicate
-// is a snapshot rather than a second name for the same contents.
+// created. The dialog opens with the entry's own path, so the user types the
+// copy's name; that path and any other name already there are a refusal rather
+// than an overwrite. A directory is copied whole, so the duplicate is a
+// snapshot rather than a second name for the same contents.
 func (a *App) DuplicatePath(path, target string) (fileops.FileTreeResult, error) {
 	source := filepath.Clean(strings.TrimSpace(path))
 	if source == "" || source == "." {

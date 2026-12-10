@@ -5,7 +5,6 @@ import {
     createFile,
     createFolder,
     duplicatePath,
-    duplicatePathSuggestion,
     entryName,
     entryNameError,
     movePath,
@@ -233,22 +232,15 @@ export class TreeOps {
         });
     };
 
-    // duplicateEntry asks for the copy's path, prefilled with the free " copy"
-    // name the backend suggests. Accepting it does what Finder does; editing it
-    // names the copy before it is written, and a folder in the text puts the
-    // copy there. The copy is not opened: the user asked for a second file, not
-    // for a second tab.
+    // duplicateEntry asks for the copy's path, prefilled with the entry's own
+    // path: the user types the new name, and a folder in the text puts the copy
+    // there. Submitting that path unchanged is refused, because the copy needs
+    // a name of its own. The copy is not opened: the user asked for a second
+    // file, not for a second tab.
     duplicateEntry = async (path: string): Promise<void> => {
-        let suggestion: string;
-        try {
-            suggestion = await duplicatePathSuggestion(path);
-        } catch (error) {
-            this.treeError(error);
-            return;
-        }
         await this.prompts.askName({
             title: 'Duplicate',
-            value: suggestion,
+            value: path,
             selectStem: true,
             submitLabel: 'Duplicate',
             run: async (target) => {

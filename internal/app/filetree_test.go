@@ -186,31 +186,6 @@ func TestMovePathRefusesAFolderInsideItself(t *testing.T) {
 	}
 }
 
-func TestDuplicatePathSuggestionPicksTheFirstFreeName(t *testing.T) {
-	dir := t.TempDir()
-	source := writeTempFile(t, dir, "notes.txt", "hello")
-	app := NewApp()
-
-	var paths []string
-	for range 3 {
-		suggestion, err := app.DuplicatePathSuggestion(source)
-		if err != nil {
-			t.Fatalf("DuplicatePathSuggestion() error = %v", err)
-		}
-		result, err := app.DuplicatePath(source, suggestion)
-		if err != nil {
-			t.Fatalf("DuplicatePath() error = %v", err)
-		}
-		paths = append(paths, filepath.Base(result.Path))
-	}
-
-	// The suggestion must never land on the name the source already has.
-	want := []string{"notes copy.txt", "notes copy 1.txt", "notes copy 2.txt"}
-	if strings.Join(paths, ",") != strings.Join(want, ",") {
-		t.Fatalf("duplicate names = %q, want %q", paths, want)
-	}
-}
-
 func TestDuplicatePathCopiesToTheChosenName(t *testing.T) {
 	dir := t.TempDir()
 	source := writeTempFile(t, dir, "notes.txt", "hello")
@@ -292,11 +267,7 @@ func TestDuplicatePathCopiesADirectoryTree(t *testing.T) {
 	writeTempFile(t, filepath.Join(source, "nested"), "notes.txt", "hello")
 
 	app := NewApp()
-	suggestion, err := app.DuplicatePathSuggestion(source)
-	if err != nil {
-		t.Fatalf("DuplicatePathSuggestion() error = %v", err)
-	}
-	result, err := app.DuplicatePath(source, suggestion)
+	result, err := app.DuplicatePath(source, filepath.Join(dir, "project (archived)"))
 	if err != nil {
 		t.Fatalf("DuplicatePath() error = %v", err)
 	}

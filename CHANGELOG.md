@@ -1,5 +1,8 @@
 # Changelog
 
+## X.X.X - YYYY-MM-DD
+- Changed: Duplicate asks for the copy's name instead of appending copy
+
 ## 0.1.8 - 2026-12-05
 - Changed: status bar hides file type and cursor when no tab is open
 - Fixed: status bar branch follows the active file
