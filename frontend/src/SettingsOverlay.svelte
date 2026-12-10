@@ -313,7 +313,7 @@
         width: 100%;
         padding: 7px 10px;
         border: none;
-        border-radius: 5px;
+        border-radius: 0;
         background: none;
         color: var(--fg-muted);
         font: inherit;
@@ -333,9 +333,7 @@
 
     .settings__nav-item--active {
         background: var(--bg-selected);
-        box-shadow: inset 2px 0 0 var(--link, #4daafc);
         color: var(--fg);
-        font-weight: 600;
     }
 
     .settings__body {
