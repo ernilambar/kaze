@@ -20,7 +20,6 @@
         confirmDelete: boolean;
         showIgnored: boolean;
         searchExclude: string[];
-        sidebarVisible: boolean;
         autoReveal: boolean;
         warning?: string;
         onEditor: (next: EditorSettings) => void;
@@ -31,7 +30,6 @@
         onConfirmDelete: (confirm: boolean) => void;
         onShowIgnored: (show: boolean) => void;
         onSearchExclude: (next: string[]) => void;
-        onSidebarVisible: (visible: boolean) => void;
         onAutoReveal: (autoReveal: boolean) => void;
         onClose: () => void;
     }
@@ -46,7 +44,6 @@
         confirmDelete,
         showIgnored,
         searchExclude,
-        sidebarVisible,
         autoReveal,
         warning = '',
         onEditor,
@@ -57,7 +54,6 @@
         onConfirmDelete,
         onShowIgnored,
         onSearchExclude,
-        onSidebarVisible,
         onAutoReveal,
         onClose,
     }: Props = $props();
@@ -201,7 +197,7 @@
                         {onSearchExclude}
                     />
                 {:else if section === 'sidebar'}
-                    <SidebarSection {sidebarVisible} {autoReveal} {onSidebarVisible} {onAutoReveal} />
+                    <SidebarSection {autoReveal} {onAutoReveal} />
                 {/if}
 
                 {#if warning !== ''}

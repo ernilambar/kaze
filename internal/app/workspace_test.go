@@ -193,24 +193,25 @@ func TestSetSessionPersistsNormalizedState(t *testing.T) {
 	}
 }
 
-func TestSetSidebarVisibleSurvivesFolderChanges(t *testing.T) {
+func TestSessionSidebarVisibleSurvivesFolderChanges(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	app := NewApp()
 	folder := t.TempDir()
+	visible := false
 
-	if err := app.SetSidebarVisible(false); err != nil {
+	if err := app.SetSession(defaultWindowName, WindowSession{SidebarVisible: &visible}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := app.AddSidebarFolder(defaultWindowName, folder); err != nil {
 		t.Fatal(err)
 	}
 
-	settings, err := app.GetSettings()
+	session, err := app.GetWindowSession(defaultWindowName)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if settings.Sidebar.Visible {
-		t.Fatal("Sidebar.Visible = true after it was hidden")
+	if session.SidebarVisible == nil || *session.SidebarVisible {
+		t.Fatal("SidebarVisible = true or nil after it was hidden")
 	}
 
 	if _, err := app.RemoveAllSidebarFolders(defaultWindowName); err != nil {

@@ -38,6 +38,7 @@ export class WorkspaceController {
     private readonly search: SearchController;
     private readonly documents: Documents;
     private readonly treeops: TreeOps;
+    private readonly sidebarVisible: () => boolean;
 
     // activeWorkspace is the file the roots came from. It is session state: the
     // roots themselves are what settings.json restores.
@@ -496,6 +497,7 @@ export class WorkspaceController {
                 pinned: [...this.sessionPinned],
                 active: this.sessionActive,
                 expanded: [...this.treeops.expandedPaths],
+                sidebarVisible: this.sidebarVisible(),
                 sidebarWidth: this.treeops.sidebarWidth,
             });
         } catch (error) {
@@ -503,12 +505,21 @@ export class WorkspaceController {
         }
     };
 
-    constructor(ctx: WindowContext, prompts: Prompts, git: GitController, search: SearchController, documents: Documents, treeops: TreeOps) {
+    constructor(
+        ctx: WindowContext,
+        prompts: Prompts,
+        git: GitController,
+        search: SearchController,
+        documents: Documents,
+        treeops: TreeOps,
+        sidebarVisible: () => boolean,
+    ) {
         this.ctx = ctx;
         this.prompts = prompts;
         this.git = git;
         this.search = search;
         this.documents = documents;
         this.treeops = treeops;
+        this.sidebarVisible = sidebarVisible;
     }
 }

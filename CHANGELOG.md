@@ -2,6 +2,7 @@
 
 ## X.X.X - YYYY-MM-DD
 - Changed: Duplicate asks for the copy's name instead of appending copy
+- Changed: sidebar visibility moves from Settings to session state
 
 ## 0.1.8 - 2026-12-05
 - Changed: status bar hides file type and cursor when no tab is open

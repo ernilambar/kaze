@@ -41,6 +41,12 @@ export interface WindowSession {
     "expanded": string[] | null;
 
     /**
+     * SidebarVisible is whether the folder tree is showing. Nil means visible
+     * for a session written before visibility moved out of settings.json.
+     */
+    "sidebar_visible"?: boolean | null;
+
+    /**
      * SidebarWidth is the sidebar width in CSS pixels; 0 means the default.
      */
     "sidebar_width"?: number;

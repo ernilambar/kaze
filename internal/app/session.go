@@ -45,6 +45,9 @@ type WindowSession struct {
 	Pinned   []string `json:"pinned,omitempty"`
 	Active   string   `json:"active"`
 	Expanded []string `json:"expanded"`
+	// SidebarVisible is whether the folder tree is showing. Nil means visible
+	// for a session written before visibility moved out of settings.json.
+	SidebarVisible *bool `json:"sidebar_visible,omitempty"`
 	// SidebarWidth is the sidebar width in CSS pixels; 0 means the default.
 	SidebarWidth int `json:"sidebar_width,omitempty"`
 }
@@ -165,6 +168,9 @@ func (a *App) loadSessionLocked() (sessionFile, error) {
 	if migrateRecent {
 		a.adoptLegacyRecentLocked()
 	}
+	if a.sessionStore.Window.SidebarVisible == nil {
+		a.adoptLegacySidebarVisibleLocked()
+	}
 	return a.sessionStore, nil
 }
 
@@ -197,6 +203,30 @@ func (a *App) adoptLegacyRecentLocked() {
 	a.settingsMu.Lock()
 	defer a.settingsMu.Unlock()
 	_ = config.DropSection(settingsPath, "recent")
+}
+
+// adoptLegacySidebarVisibleLocked carries the old settings.json visibility into
+// a session that has not recorded it yet. The old key remains as unknown settings
+// data, but this and later versions ignore it.
+func (a *App) adoptLegacySidebarVisibleLocked() {
+	settingsPath, err := settingsFilePath()
+	if err != nil {
+		return
+	}
+	data, err := os.ReadFile(settingsPath)
+	if err != nil {
+		return
+	}
+	var legacy struct {
+		Sidebar struct {
+			Visible *bool `json:"visible"`
+		} `json:"sidebar"`
+	}
+	if json.Unmarshal(data, &legacy) != nil || legacy.Sidebar.Visible == nil {
+		return
+	}
+	a.sessionStore.Window.SidebarVisible = legacy.Sidebar.Visible
+	_ = writeSessionFile(a.sessionStore)
 }
 
 // normalizeSession repairs a file written by hand or by a future version that

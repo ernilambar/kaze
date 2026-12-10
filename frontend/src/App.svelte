@@ -121,7 +121,6 @@
         loadWorkspaceState,
         saveSession,
         saveSidebarAutoReveal,
-        saveSidebarVisible,
         toWorkspaceItems as toWorkspacePaletteItems,
         watchPaths,
     } from './workspace';
@@ -222,7 +221,15 @@
         refreshTree: () => treeops.refreshTree(),
     });
     const treeops = new TreeOps(ctx, prompts, git, documents, appearance);
-    const workspaces = new WorkspaceController(ctx, prompts, git, search, documents, treeops);
+    const workspaces = new WorkspaceController(
+        ctx,
+        prompts,
+        git,
+        search,
+        documents,
+        treeops,
+        () => sidebarVisible,
+    );
 
     // The sidebar width follows the pointer while dragging and is only stored
     // (and so saved) on release, so session.json is not rewritten per pixel.
@@ -343,10 +350,7 @@
     function switchSidebarView(view: SidebarView): void {
         sidebarView = view;
         if (!sidebarVisible) {
-            sidebarVisible = true;
-            void saveSidebarVisible(true).catch((error) =>
-                console.error('Failed to save the sidebar state.', error),
-            );
+            setSidebarVisible(true);
         }
     }
 
@@ -897,16 +901,9 @@
         );
     }
 
-    // setSidebarVisible records the choice so the next launch keeps the layout.
-    // Toggle Sidebar and the settings overlay both go through it.
+    // setSidebarVisible updates the layout; the session effect records the choice.
     function setSidebarVisible(visible: boolean): void {
-        if (sidebarVisible === visible) {
-            return;
-        }
         sidebarVisible = visible;
-        void saveSidebarVisible(visible).catch((error) =>
-            console.error('Failed to save the sidebar state.', error),
-        );
     }
 
     function toggleSidebar(): void {
@@ -1040,8 +1037,8 @@
     });
 
     // The session is written whenever the file-backed tabs, active file,
-    // workspace binding or expanded set changes. Gating on sessionReady keeps
-    // startup from overwriting the saved session with the empty list the app
+    // workspace binding, expanded set or sidebar layout changes. Gating on
+    // sessionReady keeps startup from overwriting the saved session with the empty list the app
     // begins with. A non-owner window parks its workspace set but never
     // replaces the launch window's tabs.
     $effect(() => {
@@ -1065,6 +1062,7 @@
             pinned,
             active: activePath,
             expanded,
+            sidebarVisible,
             sidebarWidth: savedSidebarWidth,
         }).catch((error) =>
             console.error('Failed to save the session.', error),
@@ -1132,7 +1130,6 @@
             workspaces.sessionOwner = await ShouldRestoreSession(ctx.windowName);
 
             const workspace = await loadWorkspaceState();
-            sidebarVisible = workspace.sidebarVisible;
             sidebarAutoReveal = workspace.autoReveal;
             workspaces.recentFiles = workspace.recentFiles;
             ctx.folders = await loadSidebarFolders(ctx.windowName);
@@ -1161,6 +1158,7 @@
                     }
                 }
                 treeops.restoreExpanded(saved.expanded, saved.folders);
+                sidebarVisible = saved.sidebarVisible;
                 treeops.sidebarWidth = saved.sidebarWidth;
                 await workspaces.restoreSession(saved);
             }
@@ -1567,7 +1565,6 @@
             confirmDelete={appearance.filesConfirmDelete}
             showIgnored={appearance.filesShowIgnored}
             searchExclude={appearance.searchExclude}
-            {sidebarVisible}
             autoReveal={sidebarAutoReveal}
             warning={appearance.settingsWarning}
             onEditor={appearance.changeEditorSettings}
@@ -1578,7 +1575,6 @@
             onConfirmDelete={(next) => void appearance.changeFilesConfirmDelete(next)}
             onShowIgnored={(next) => void appearance.changeFilesShowIgnored(next)}
             onSearchExclude={(next) => void appearance.changeSearchExclude(next)}
-            onSidebarVisible={setSidebarVisible}
             onAutoReveal={setSidebarAutoReveal}
             onClose={closeSettingsOverlay}
         />

@@ -237,8 +237,8 @@ func TestUpdateSettingsFillsEmptySection(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := NewApp().SetSidebarVisible(false); err != nil {
-		t.Fatalf("SetSidebarVisible() error = %v", err)
+	if err := NewApp().SetSidebarAutoReveal(false); err != nil {
+		t.Fatalf("SetSidebarAutoReveal() error = %v", err)
 	}
 
 	data, err := os.ReadFile(path)
@@ -253,8 +253,8 @@ func TestUpdateSettingsFillsEmptySection(t *testing.T) {
 	if err := json.Unmarshal(document["sidebar"], &sidebar); err != nil {
 		t.Fatal(err)
 	}
-	if sidebar.Visible {
-		t.Errorf("sidebar = %+v, want a hidden tree", sidebar)
+	if sidebar.AutoReveal {
+		t.Errorf("sidebar = %+v, want auto-reveal disabled", sidebar)
 	}
 	if _, ok := document["custom"]; !ok {
 		t.Error("the custom section was dropped")

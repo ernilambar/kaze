@@ -112,9 +112,6 @@ type EditorSettings struct {
 // session state, because a folder list is what the user last had open, not a
 // preference to edit by hand.
 type SidebarSettings struct {
-	// Visible is whether the sidebar is shown. It survives a relaunch, so
-	// Cmd+B keeps the layout the user left behind.
-	Visible bool `json:"visible"`
 	// AutoReveal makes a tab change expand the tree to the active file.
 	AutoReveal bool `json:"auto_reveal"`
 }
@@ -198,7 +195,7 @@ func Default() Settings {
 			AutoCloseBrackets:   true,
 			SmartIndent:         true,
 		},
-		Sidebar: SidebarSettings{Visible: true, AutoReveal: true},
+		Sidebar: SidebarSettings{AutoReveal: true},
 		Files: FilesSettings{
 			Exclude:                DefaultExcludePatterns(),
 			TrimTrailingWhitespace: false,

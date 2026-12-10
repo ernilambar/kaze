@@ -53,26 +53,6 @@ func (a *App) updateRecentFiles(change func([]string) []string) ([]string, error
 	return state.Recent.Files, nil
 }
 
-// SetSidebarVisible records whether the folder tree is showing, so Cmd+B keeps
-// the layout the user left behind.
-func (a *App) SetSidebarVisible(visible bool) error {
-	path, err := settingsFilePath()
-	if err != nil {
-		return err
-	}
-
-	a.settingsMu.Lock()
-	defer a.settingsMu.Unlock()
-
-	settings, err := config.Load(path)
-	if err != nil {
-		return err
-	}
-	before := settings.Sidebar
-	settings.Sidebar.Visible = visible
-	return config.WriteSections(path, settings, config.Section{Name: "sidebar", Before: before, After: settings.Sidebar})
-}
-
 // SetSidebarAutoReveal records whether switching tabs should expand the tree
 // to the active file.
 func (a *App) SetSidebarAutoReveal(autoReveal bool) error {

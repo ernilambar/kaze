@@ -13,17 +13,15 @@ import {
     SaveWorkspaceAs,
     SetSession,
     SetSidebarAutoReveal,
-    SetSidebarVisible,
     WatchPaths,
 } from '../bindings/kaze/internal/app/app';
 import type { PaletteItem } from './palette';
 import { onWindowEvent } from './windowstate';
 
-// WorkspaceState is the state shared by every window: the sidebar's visibility
-// and reveal behavior from settings.json plus the Open Recent list from
-// session.json. Tabs live in session.json too, restored per launch.
+// WorkspaceState is the state shared by every window: the sidebar's reveal
+// behavior from settings.json plus the Open Recent list from session.json.
+// Tabs and layout live in session.json too, restored per launch.
 export interface WorkspaceState {
-    sidebarVisible: boolean;
     autoReveal: boolean;
     recentFiles: string[];
 }
@@ -37,6 +35,7 @@ export interface SavedWindowSession {
     pinned: string[];
     active: string;
     expanded: string[];
+    sidebarVisible: boolean;
     // sidebarWidth is in CSS pixels; 0 means the default width.
     sidebarWidth: number;
 }
@@ -60,6 +59,7 @@ export function toWindowSession(session: models.WindowSession): SavedWindowSessi
         pinned: session.pinned ?? [],
         active: session.active ?? '',
         expanded: session.expanded ?? [],
+        sidebarVisible: session.sidebar_visible ?? true,
         sidebarWidth: session.sidebar_width ?? 0,
     };
 }
@@ -89,7 +89,6 @@ export async function loadWorkspaceState(): Promise<WorkspaceState> {
         console.error('Failed to load recent files.', error);
     }
     return {
-        sidebarVisible: settings?.sidebar?.visible ?? true,
         autoReveal: settings?.sidebar?.auto_reveal ?? true,
         recentFiles,
     };
@@ -102,7 +101,16 @@ export async function loadWindowSession(window: string): Promise<SavedWindowSess
         return toWindowSession(await GetWindowSession(window));
     } catch (error) {
         console.error('Failed to load the window session.', error);
-        return { workspace: '', folders: [], openFiles: [], pinned: [], active: '', expanded: [], sidebarWidth: 0 };
+        return {
+            workspace: '',
+            folders: [],
+            openFiles: [],
+            pinned: [],
+            active: '',
+            expanded: [],
+            sidebarVisible: true,
+            sidebarWidth: 0,
+        };
     }
 }
 
@@ -131,13 +139,10 @@ export async function saveSession(
         pinned: session.pinned.slice(),
         active: session.active,
         expanded: session.expanded.slice(),
+        sidebar_visible: session.sidebarVisible,
         sidebar_width: session.sidebarWidth,
     };
     await SetSession(window, payload);
-}
-
-export async function saveSidebarVisible(visible: boolean): Promise<void> {
-    await SetSidebarVisible(visible);
 }
 
 export async function saveSidebarAutoReveal(autoReveal: boolean): Promise<void> {

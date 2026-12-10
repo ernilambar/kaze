@@ -31,7 +31,7 @@ describe('toWorkspaceItems', () => {
     });
 });
 
-describe('session pinned list', () => {
+describe('window session', () => {
     it('reads the pinned paths of a window session', () => {
         const session = toWindowSession({
             workspace: '',
@@ -40,10 +40,24 @@ describe('session pinned list', () => {
             pinned: ['/a.ts'],
             active: '/a.ts',
             expanded: null,
+            sidebar_visible: false,
         });
 
         expect(session.pinned).toEqual(['/a.ts']);
         expect(session.openFiles).toEqual(['/a.ts', '/b.ts']);
+        expect(session.sidebarVisible).toBe(false);
+    });
+
+    it('defaults a session written before sidebar visibility existed to visible', () => {
+        const session = toWindowSession({
+            workspace: '',
+            folders: null,
+            open_files: null,
+            active: '',
+            expanded: null,
+        });
+
+        expect(session.sidebarVisible).toBe(true);
     });
 
     it('defaults a session written before pinning existed', () => {

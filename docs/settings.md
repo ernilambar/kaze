@@ -34,7 +34,6 @@ ignored. Edit it from **Settings…** (`⌘,`); hand edits need a restart.
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `sidebar.visible` | `true` | Show the sidebar (`⌘B`). |
 | `sidebar.auto_reveal` | `true` | Reveal the active file in the tree. |
 
 ## Excludes

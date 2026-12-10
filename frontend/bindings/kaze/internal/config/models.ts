@@ -122,12 +122,6 @@ export interface Settings {
  */
 export interface SidebarSettings {
     /**
-     * Visible is whether the sidebar is shown. It survives a relaunch, so
-     * Cmd+B keeps the layout the user left behind.
-     */
-    "visible": boolean;
-
-    /**
      * AutoReveal makes a tab change expand the tree to the active file.
      */
     "auto_reveal": boolean;

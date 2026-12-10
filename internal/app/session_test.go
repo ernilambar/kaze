@@ -189,6 +189,28 @@ func TestWorkspaceSessionDoesNotGuessBetweenDuplicateFolderSets(t *testing.T) {
 	}
 }
 
+func TestSessionAdoptsLegacySidebarVisible(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	path, err := settingsFilePath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"sidebar":{"visible":false,"auto_reveal":true}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	session, err := NewApp().GetWindowSession("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if session.SidebarVisible == nil || *session.SidebarVisible {
+		t.Fatal("SidebarVisible = true or nil, want the legacy hidden state")
+	}
+}
+
 func writeWorkspaceTestFileAt(t *testing.T, folder, name string) string {
 	t.Helper()
 	path := filepath.Join(folder, name)

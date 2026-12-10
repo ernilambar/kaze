@@ -109,9 +109,6 @@ func TestSetSidebarAutoRevealSavesChoice(t *testing.T) {
 	if settings.Sidebar.AutoReveal {
 		t.Fatal("Sidebar.AutoReveal = true, want the saved false")
 	}
-	if !settings.Sidebar.Visible {
-		t.Fatal("Sidebar.Visible = false, want the unrelated setting untouched")
-	}
 }
 
 func TestRemoveSidebarFolderDropsOneRoot(t *testing.T) {

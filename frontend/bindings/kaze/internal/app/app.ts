@@ -559,14 +559,6 @@ export function SetSidebarFolders(window: string, folders: string[] | null): $Ca
 }
 
 /**
- * SetSidebarVisible records whether the folder tree is showing, so Cmd+B keeps
- * the layout the user left behind.
- */
-export function SetSidebarVisible(visible: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2924119313, visible);
-}
-
-/**
  * SetUnsavedChanges records whether one window has edits that are not on disk
  * yet. Each window reports its own state, so closing one never asks about
  * another window's buffers.
