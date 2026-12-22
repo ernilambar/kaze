@@ -22,6 +22,7 @@ import {
 } from './ignoreLanguage';
 import { LOG_EXTENSIONS, LOG_LANGUAGE_ID, logLanguage } from './logLanguage';
 import type { PaletteItem } from './palette';
+import { PHP_LANGUAGE_ID, phpLanguage } from './phpLanguage';
 import type { EditorSettings } from './settings';
 import { shebangLanguage } from './shebang';
 import { SHELL_LANGUAGE_ID, shellLanguage } from './shellLanguage';
@@ -156,6 +157,12 @@ monaco.languages.setMonarchTokensProvider(GOMOD_LANGUAGE_ID, gomodLanguage);
 // unclosed string. `shell` needs no register call: the monaco-editor import
 // already claimed it for `.sh`, `.bash` and the shell shebangs.
 monaco.languages.setMonarchTokensProvider(SHELL_LANGUAGE_ID, shellLanguage);
+
+// Monaco's PHP grammar has no heredoc or nowdoc state, so a `<<<'HELP'` body is
+// tokenized as PHP source, where prose such as `cases/*.php` opens a block
+// comment that swallows the rest of the file. `php` also needs no register
+// call: the monaco-editor import already claimed it for `.php` and friends.
+monaco.languages.setMonarchTokensProvider(PHP_LANGUAGE_ID, phpLanguage);
 
 // Monaco's TypeScript worker has no project: it never reads tsconfig.json,
 // node_modules or unopened files, so its semantic pass underlines every import
