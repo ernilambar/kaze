@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 - 2026-12-22
+- Changed: Settings sections use a flat selection style
+- Fixed: PHP heredoc and nowdoc highlighting
+
 ## 0.1.9 - 2026-12-10
 - Changed: Duplicate asks for the copy's name instead of appending copy
 - Changed: Sidebar visibility moves from Settings to session state
