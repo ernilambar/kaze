@@ -3,7 +3,7 @@
 package app
 
 /*
-#cgo CFLAGS: -x objective-c
+#cgo CFLAGS: -x objective-c -fobjc-arc
 #cgo LDFLAGS: -framework Cocoa
 
 #import <Cocoa/Cocoa.h>
@@ -60,8 +60,36 @@ static void addDismissButton(NSWindow *panel) {
 	[stack addArrangedSubview:ok];
 }
 
+// aboutCredits adds one quiet line to the standard About panel: the author and
+// the project page as links, rather than raw URLs.
+static NSAttributedString *aboutCredits(void) {
+	NSFont *font = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
+	NSMutableParagraphStyle *center = [[NSMutableParagraphStyle alloc] init];
+	center.alignment = NSTextAlignmentCenter;
+
+	NSDictionary *link = @{
+		NSFontAttributeName: font,
+		NSForegroundColorAttributeName: [NSColor linkColor],
+		NSParagraphStyleAttributeName: center,
+	};
+	NSDictionary *plain = @{
+		NSFontAttributeName: font,
+		NSForegroundColorAttributeName: [NSColor secondaryLabelColor],
+		NSParagraphStyleAttributeName: center,
+	};
+
+	NSMutableAttributedString *credits = [[NSMutableAttributedString alloc] init];
+	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"Nilambar Sharma" attributes:link]];
+	[credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://nilambar.net/"] range:NSMakeRange(0, credits.length)];
+	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@" · " attributes:plain]];
+	NSUInteger start = credits.length;
+	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"Home Page" attributes:link]];
+	[credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://github.com/ernilambar/kaze"] range:NSMakeRange(start, credits.length - start)];
+	return credits;
+}
+
 static void showAboutPanelOnMainThread(void *context) {
-	[NSApp orderFrontStandardAboutPanel:nil];
+	[NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionCredits: aboutCredits()}];
 	NSWindow *panel = visibleAboutPanel();
 	if (panel) {
 		addDismissButton(panel);
@@ -79,8 +107,9 @@ import "C"
 
 // showAboutPanel opens the standard macOS About panel. AppKit centers the app
 // icon, name, version and copyright, and takes all of them from the bundle's
-// Info.plist. The panel has no button of its own, so an OK button is appended
-// to its stack; Return dismisses it as well.
+// Info.plist; the credits line adds the author and project links. The panel has
+// no button of its own, so an OK button is appended to its stack; Return
+// dismisses it as well.
 func showAboutPanel() {
 	C.showAboutPanel()
 }
