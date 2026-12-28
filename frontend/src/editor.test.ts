@@ -55,6 +55,11 @@ describe('languageForPath', () => {
         expect(languageForPath('C:\\w\\FIX.PATCH')).toBe('diff');
     });
 
+    it('detects Blood files by extension', () => {
+        expect(languageForPath('/w/main.blood')).toBe('blood');
+        expect(languageForPath('C:\\w\\MAIN.BLOOD')).toBe('blood');
+    });
+
     it('highlights property lists as XML', () => {
         expect(languageForPath('/w/Info.plist')).toBe('xml');
         expect(languageForPath('/w/com.example.app.plist')).toBe('xml');

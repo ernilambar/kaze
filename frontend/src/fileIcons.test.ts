@@ -20,6 +20,7 @@ describe('fileIcon', () => {
         ['main.ts', 'ts-icon'],
         ['script.py', 'python-icon'],
         ['lib.rs', 'rust-icon'],
+        ['main.blood', 'blood-icon'],
         ['index.html', 'html5-icon'],
         ['style.css', 'css3-icon'],
         ['package.json', 'npm-icon'],

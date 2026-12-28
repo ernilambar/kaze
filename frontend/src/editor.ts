@@ -1,4 +1,10 @@
 import * as monaco from 'monaco-editor';
+import {
+    BLOOD_EXTENSIONS,
+    BLOOD_LANGUAGE_ID,
+    bloodConf,
+    bloodLanguage,
+} from './bloodLanguage';
 import { DIFF_EXTENSIONS, DIFF_LANGUAGE_ID, diffLanguage } from './diffLanguage';
 import { DIFF_PREFIX, UNTITLED_PREFIX, splitTabKey } from './document';
 import {
@@ -139,6 +145,16 @@ monaco.languages.register({
 });
 monaco.languages.setLanguageConfiguration(TOML_LANGUAGE_ID, tomlConf);
 monaco.languages.setMonarchTokensProvider(TOML_LANGUAGE_ID, tomlLanguage);
+
+// Blood registers the same way, for the same reason: Monaco bundles no Blood
+// grammar, and `.blood` files otherwise open as plain text.
+monaco.languages.register({
+    id: BLOOD_LANGUAGE_ID,
+    extensions: BLOOD_EXTENSIONS,
+    aliases: ['Blood'],
+});
+monaco.languages.setLanguageConfiguration(BLOOD_LANGUAGE_ID, bloodConf);
+monaco.languages.setMonarchTokensProvider(BLOOD_LANGUAGE_ID, bloodLanguage);
 
 // Go module files register the same way, for the same reason: Monaco bundles
 // no go.mod grammar. The names are filenames rather than extensions, so the

@@ -5,10 +5,11 @@ import raw from './fileIcons.json';
 // Awesome 4.7), and filename patterns from file-icons/atom's `config.cson`.
 // See `assets/LICENSES.md` for sources and licensing.
 //
-// Two rules are hand-edited. Dotenv sits first and matches `*.env` as well as
+// Three rules are hand-edited. Dotenv sits first and matches `*.env` as well as
 // `.env*`, so the icon set lines up with what editor.ts detects as dotenv;
-// `.bak` names are excluded so backups keep the backup icon. A markdown rule
-// also sits ahead of the bookkeeping rule, so a Markdown README keeps the
+// `.bak` names are excluded so backups keep the backup icon. Blood maps
+// `.blood` to the Font Awesome droplet added to the glyph table. A markdown
+// rule also sits ahead of the bookkeeping rule, so a Markdown README keeps the
 // markdown icon instead of the book. Reapply those changes if the data is
 // regenerated.
 

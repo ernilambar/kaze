@@ -1,5 +1,8 @@
 # Changelog
 
+## X.X.X - YYYY-MM-DD
+- Added: Syntax highlighting and file icon for Blood files
+
 ## 0.1.10 - 2026-12-22
 - Changed: Settings sections use a flat selection style
 - Fixed: PHP heredoc and nowdoc highlighting
