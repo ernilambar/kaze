@@ -9,7 +9,7 @@ info:
   productName: "Kaze" # The name of the application
   productIdentifier: "net.nilambar.kaze" # The unique product identifier
   description: "A lightweight macOS editor for code and plain text." # The application description
-  copyright: "Copyright © 2026 Nilambar Sharma" # Copyright text
+  copyright: "Copyright © 2026" # Copyright text
   comments: "A lightweight macOS editor for code and plain text." # Comments
   version: "0.1.10" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)

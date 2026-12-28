@@ -79,12 +79,12 @@ static NSAttributedString *aboutCredits(void) {
 	};
 
 	NSMutableAttributedString *credits = [[NSMutableAttributedString alloc] init];
-	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"Nilambar Sharma" attributes:link]];
-	[credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://nilambar.net/"] range:NSMakeRange(0, credits.length)];
+	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"Home Page" attributes:link]];
+	[credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://github.com/ernilambar/kaze"] range:NSMakeRange(0, credits.length)];
 	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@" · " attributes:plain]];
 	NSUInteger start = credits.length;
-	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"Home Page" attributes:link]];
-	[credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://github.com/ernilambar/kaze"] range:NSMakeRange(start, credits.length - start)];
+	[credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"Nilambar Sharma" attributes:link]];
+	[credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://www.nilambar.net/"] range:NSMakeRange(start, credits.length - start)];
 	return credits;
 }
 
