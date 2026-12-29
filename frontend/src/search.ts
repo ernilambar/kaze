@@ -73,6 +73,74 @@ export function searchExpression(query: string, regex: boolean, caseSensitive: b
     return new RegExp(source, caseSensitive ? 'g' : 'gi');
 }
 
+// SearchHighlight is the part of the searched parameters the results panel
+// needs to mark hits. It is deliberately not the live query fields: typing a
+// new query must not recolour results the search has not produced yet.
+export interface SearchHighlight {
+    query: string;
+    regex: boolean;
+    caseSensitive: boolean;
+}
+
+// SearchSegment is a run of a result's preview text, flagged when it matched.
+export interface SearchSegment {
+    text: string;
+    matched: boolean;
+}
+
+// highlightExpression compiles the expression used to mark hits in a preview
+// line. An empty query or a pattern that does not compile yields null so the
+// preview stays plain instead of throwing.
+export function highlightExpression(
+    query: string,
+    regex: boolean,
+    caseSensitive: boolean,
+): RegExp | null {
+    if (query === '') {
+        return null;
+    }
+    try {
+        return searchExpression(query, regex, caseSensitive);
+    } catch {
+        return null;
+    }
+}
+
+// highlightSegments splits a preview line at every hit of the expression. The
+// backend trims and caps the line before sending it, so hits are found again in
+// the preview text rather than mapped from Column. A pattern that matches
+// nothing (^ or a*) advances by one character instead of looping forever.
+export function highlightSegments(text: string, expression: RegExp | null): SearchSegment[] {
+    if (text === '' || expression === null) {
+        return [{ text, matched: false }];
+    }
+    const flags = expression.flags.includes('g') ? expression.flags : `${expression.flags}g`;
+    const pattern = new RegExp(expression.source, flags);
+    const segments: SearchSegment[] = [];
+    let last = 0;
+    for (;;) {
+        const match = pattern.exec(text);
+        if (match === null) {
+            break;
+        }
+        const start = match.index;
+        const end = start + match[0].length;
+        if (end === start) {
+            pattern.lastIndex = start + 1;
+            continue;
+        }
+        if (start > last) {
+            segments.push({ text: text.slice(last, start), matched: false });
+        }
+        segments.push({ text: text.slice(start, end), matched: true });
+        last = end;
+    }
+    if (last < text.length) {
+        segments.push({ text: text.slice(last), matched: false });
+    }
+    return segments;
+}
+
 // replaceText edits one buffer the way replaceLines in internal/find/search.go edits a file:
 // one line at a time, so a match never spans lines and a CRLF ending stays.
 // In regex mode $1, $& and $<name> expand; a literal replacement is text.

@@ -61,6 +61,9 @@
     --diff-added-bg: rgba(46, 160, 67, 0.14);
     --diff-deleted-bg: rgba(248, 81, 73, 0.14);
     --diff-header-bg: rgba(31, 111, 235, 0.1);
+    /* Search result hits reuse the theme's find-match color; theme.ts overwrites
+       this on every palette change, so the default only paints before that. */
+    --search-match: #515c6a;
 }
 
 * {

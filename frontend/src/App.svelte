@@ -1392,6 +1392,7 @@
                         bind:regex={search.regex}
                         bind:caseSensitive={search.caseSensitive}
                         groups={search.groups}
+                        highlight={search.searchedParams}
                         summary={search.label}
                         error={search.error}
                         busy={search.busy}

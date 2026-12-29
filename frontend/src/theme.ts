@@ -265,6 +265,14 @@ export function applyThemeCSS(palette: ThemePalette): void {
             root.style.setProperty(`--${target}`, tint);
         }
     }
+    // The search panel marks hits with the editor's find-match color, so both
+    // surfaces read the same; a palette without it falls back to :root's value.
+    const searchMatch = palette.editor['editor.findMatchHighlightBackground'] ?? '';
+    if (searchMatch === '') {
+        root.style.removeProperty('--search-match');
+    } else {
+        root.style.setProperty('--search-match', searchMatch);
+    }
     root.style.colorScheme = palette.appearance;
 }
 

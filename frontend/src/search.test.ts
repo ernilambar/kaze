@@ -4,6 +4,8 @@ import {
     expectedModified,
     folderSearchInclude,
     groupSearchMatches,
+    highlightExpression,
+    highlightSegments,
     replaceConfirmMessage,
     replaceNotice,
     replaceText,
@@ -130,6 +132,53 @@ describe('replaceText matches the backend', () => {
     ];
     it.each(cases)('replaces %j', (text, pattern, replacement, want) => {
         expect(replaceText(text, new RegExp(pattern, 'g'), replacement, true)).toBe(want);
+    });
+});
+
+describe('highlightSegments', () => {
+    const segments = (text: string, query: string, regex = false, caseSensitive = false): string =>
+        highlightSegments(text, highlightExpression(query, regex, caseSensitive))
+            .map((segment) => (segment.matched ? `[${segment.text}]` : segment.text))
+            .join('');
+
+    it('marks every hit in a preview line', () => {
+        expect(segments('const foo = foo;', 'foo')).toBe('const [foo] = [foo];');
+        expect(segments('Foo foo', 'foo', false, true)).toBe('Foo [foo]');
+        expect(segments('Foo foo', 'foo')).toBe('[Foo] [foo]');
+    });
+
+    it('marks regex hits and literal punctuation', () => {
+        expect(segments('let value = a.b;', '\\w+', true)).toBe('[let] [value] = [a].[b];');
+        expect(segments('a.b axb', 'a.b')).toBe('[a.b] axb');
+    });
+
+    it('returns the whole line when there is nothing to mark', () => {
+        expect(highlightSegments('plain', null)).toEqual([{ text: 'plain', matched: false }]);
+        expect(segments('plain', '')).toBe('plain');
+        expect(segments('plain', 'missing')).toBe('plain');
+        expect(highlightSegments('', highlightExpression('x', false, false))).toEqual([
+            { text: '', matched: false },
+        ]);
+    });
+
+    it('handles empty regex matches without looping', () => {
+        expect(segments('abc', 'a*', true)).toBe('[a]bc');
+        expect(segments('abc', '^', true)).toBe('abc');
+        expect(segments('abc', '$', true)).toBe('abc');
+    });
+
+    it('does not mutate the caller\'s expression state', () => {
+        const expression = highlightExpression('a', false, false);
+        expect(expression).not.toBeNull();
+        highlightSegments('a a', expression);
+        expect(expression?.lastIndex).toBe(0);
+    });
+});
+
+describe('highlightExpression', () => {
+    it('returns null for an empty or invalid pattern', () => {
+        expect(highlightExpression('', false, false)).toBeNull();
+        expect(highlightExpression('(', true, false)).toBeNull();
     });
 });
 

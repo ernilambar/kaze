@@ -1,5 +1,10 @@
 <script lang="ts">
-    import type { SearchFileGroup } from './search';
+    import {
+        highlightExpression,
+        highlightSegments,
+        type SearchFileGroup,
+        type SearchHighlight,
+    } from './search';
     import { relativePath } from './sidebar';
 
     interface Props {
@@ -10,6 +15,7 @@
         regex: boolean;
         caseSensitive: boolean;
         groups: SearchFileGroup[];
+        highlight: SearchHighlight;
         summary: string;
         error: string;
         busy: boolean;
@@ -32,6 +38,7 @@
         regex = $bindable(false),
         caseSensitive = $bindable(false),
         groups,
+        highlight,
         summary,
         error,
         busy,
@@ -57,6 +64,10 @@
         queryInput?.focus();
         queryInput?.select();
     });
+
+    const expression = $derived(
+        highlightExpression(highlight.query, highlight.regex, highlight.caseSensitive),
+    );
 
     function submit(event: SubmitEvent): void {
         event.preventDefault();
@@ -152,7 +163,9 @@
                         onclick={() => onOpenMatch(match.path, match.line, match.column)}
                     >
                         <span class="search__line">{match.line}</span>
-                        <span class="search__text">{match.text}</span>
+                        <!-- Keep the segments on one line: .search__text preserves
+                             whitespace, so a newline here would show up in the preview. -->
+                        <span class="search__text">{#each highlightSegments(match.text, expression) as segment}{#if segment.matched}<span class="search__hit">{segment.text}</span>{:else}{segment.text}{/if}{/each}</span>
                     </button>
                 </li>
             {/each}
@@ -305,6 +318,11 @@
 
     .search__match:hover {
         background: var(--bg-hover);
+    }
+
+    .search__hit {
+        border-radius: 2px;
+        background: var(--search-match);
     }
 
     .search__line {

@@ -158,6 +158,19 @@ describe('CSS application', () => {
         expect(root.style.getPropertyValue('--diff-header-bg')).toBe('rgba(31, 111, 235, 0.1)');
     });
 
+    it('exposes the find-match color and clears it when a theme has none', () => {
+        const root = document.documentElement;
+        applyThemeCSS(
+            toThemePalette(
+                palette({ editor: { 'editor.findMatchHighlightBackground': '#add6ff' } }),
+            ),
+        );
+        expect(root.style.getPropertyValue('--search-match')).toBe('#add6ff');
+
+        applyThemeCSS(toThemePalette(palette()));
+        expect(root.style.getPropertyValue('--search-match')).toBe('');
+    });
+
     it('uses the system stack for an empty UI font and applies the size', () => {
         applyUISettings({
             fontFamily: '',
