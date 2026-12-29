@@ -2,6 +2,9 @@
 
 ## X.X.X - YYYY-MM-DD
 - Added: Syntax highlighting and file icon for Blood files
+- Added: Match highlighting in Find in Files results
+- Changed: Unknown file types show a muted document icon
+- Fixed: Find in Folder scope no longer carries over to another workspace
 
 ## 0.1.10 - 2026-12-22
 - Changed: Settings sections use a flat selection style

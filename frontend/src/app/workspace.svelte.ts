@@ -234,6 +234,8 @@ export class WorkspaceController {
         this.ctx.tabs = [];
         this.ctx.activeId = '';
         this.documents.closedTabs = [];
+        // A Find in Folder glob is relative to the old roots.
+        this.search.include = '';
         if (this.search.open) {
             this.search.closeSearchTab();
         }
