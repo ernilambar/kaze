@@ -36,10 +36,11 @@ interface IconData {
 
 const { glyphs, rules } = raw as unknown as IconData;
 
-// Unknown files get Font Awesome's hollow file outline rather than an empty
-// slot, so every row keeps the same left edge.
+// Unknown files reuse the `.txt` document glyph in the muted colour rather
+// than Font Awesome's hollow file outline, so every row reads as a file and
+// keeps the same left edge.
 const FALLBACK: FileIcon = {
-    glyph: '\uf016',
+    glyph: '\uf0f6',
     family: 'FontAwesome',
     size: 15,
     top: 0,

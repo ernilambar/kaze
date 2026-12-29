@@ -105,9 +105,9 @@ describe('fileIcon', () => {
         expect(fileIcon('.env.local.bak')).toEqual(fileIcon('archive.bak'));
     });
 
-    it('falls back to a muted file outline for unknown types', () => {
+    it('falls back to the muted text-file glyph for unknown types', () => {
         expect(fileIcon('archive.unknown')).toEqual({
-            glyph: '\uf016',
+            glyph: '\uf0f6',
             family: 'FontAwesome',
             size: 15,
             top: 0,
