@@ -1,8 +1,9 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 0.1.11 - 2026-12-30
 - Added: Syntax highlighting and file icon for Blood files
 - Added: Match highlighting in Find in Files results
+- Added: Author and Home Page links in the About panel
 - Changed: Unknown file types show a muted document icon
 - Fixed: Find in Folder scope no longer carries over to another workspace
 
