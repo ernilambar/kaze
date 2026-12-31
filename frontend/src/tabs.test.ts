@@ -6,6 +6,7 @@ import {
     openDocumentTab,
     pathWithin,
     pinnedCount,
+    pinnedTabLabels,
     retargetDocumentPath,
     retargetDocumentPaths,
     retargetPaths,
@@ -543,6 +544,56 @@ describe('tabNameDetails', () => {
 
     it('leaves everything plain when no other tab shares a name', () => {
         expect(tabNameDetails([notes, readme, todo]).size).toBe(0);
+    });
+
+    it('keeps a detail short when only other tabs need a longer one', () => {
+        const first = document('/one/src/README.md');
+        const second = document('/two/src/README.md');
+        const third = document('/three/docs/README.md');
+
+        const details = tabNameDetails([first, second, third]);
+
+        expect(details.get(first.id)).toBe('one/src');
+        expect(details.get(second.id)).toBe('two/src');
+        expect(details.get(third.id)).toBe('docs');
+    });
+});
+
+describe('pinnedTabLabels', () => {
+    const pin = (path: string): OpenDocument => ({ ...document(path), pinned: true });
+
+    it('shortens a pinned name to three characters', () => {
+        const tab = pin('/work/README.md');
+
+        expect(pinnedTabLabels([tab, document('/work/notes.txt')])).toEqual(new Map([[tab.id, 'REA']]));
+    });
+
+    it('grows the label until pinned names differ', () => {
+        const source = pin('/work/tabs.ts');
+        const test = pin('/work/tabs.test.ts');
+        const bar = pin('/work/TabBar.svelte');
+
+        const labels = pinnedTabLabels([source, test, bar]);
+
+        expect(labels.get(source.id)).toBe('tabs.ts');
+        expect(labels.get(test.id)).toBe('tabs.te');
+        expect(labels.get(bar.id)).toBe('TabB');
+    });
+
+    it('keeps a same-named pair short', () => {
+        const docs = pin('/work/docs/README.md');
+        const guide = pin('/work/guide/README.md');
+
+        const labels = pinnedTabLabels([docs, guide]);
+
+        expect(labels.get(docs.id)).toBe('REA');
+        expect(labels.get(guide.id)).toBe('REA');
+    });
+
+    it('never splits a character made of several code points', () => {
+        const tab = pin('/work/नेपाली.txt');
+
+        expect(pinnedTabLabels([tab]).get(tab.id)).toBe('नेपाली');
     });
 });
 

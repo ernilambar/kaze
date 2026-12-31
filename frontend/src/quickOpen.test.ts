@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { OpenDocument } from './document';
 import {
     fuzzyScore,
     rankAll,
@@ -8,6 +9,7 @@ import {
     toQuickOpenFile,
     toQuickOpenFiles,
     toRecentItems,
+    toTabItems,
     type QuickOpenFile,
 } from './quickOpen';
 
@@ -145,6 +147,52 @@ describe('toRecentItems', () => {
         const path = '/repo/link/../src/app.ts';
 
         expect(toRecentItems([path], ['/repo'])[0]?.id).toBe(path);
+    });
+});
+
+describe('toTabItems', () => {
+    const tab = (fields: Partial<OpenDocument>): OpenDocument => ({
+        id: '',
+        path: '',
+        realPath: '',
+        name: '',
+        kind: 'text',
+        content: '',
+        src: '',
+        modified: 0,
+        dirty: false,
+        bom: false,
+        eol: 'lf',
+        invalidUTF8: false,
+        deleted: false,
+        ...fields,
+    });
+
+    it('keeps the strip order and hands back tab ids', () => {
+        const items = toTabItems(
+            [
+                tab({ id: 'b', path: '/repo/src/b.ts', name: 'b.ts' }),
+                tab({ id: 'a', path: '/repo/a.ts', name: 'a.ts' }),
+            ],
+            ['/repo'],
+        );
+
+        expect(items).toEqual([
+            { id: 'b', name: 'b.ts', detail: 'repo/src' },
+            { id: 'a', name: 'a.ts', detail: 'repo' },
+        ]);
+    });
+
+    it('labels a diff tab by its source and leaves an unsaved buffer bare', () => {
+        const items = toTabItems(
+            [
+                tab({ id: 'diff', kind: 'diff', name: 'a.ts (Diff)', sourcePath: '/repo/src/a.ts' }),
+                tab({ id: 'untitled:Untitled-1', name: 'Untitled-1' }),
+            ],
+            ['/repo'],
+        );
+
+        expect(items.map((item) => item.detail)).toEqual(['repo/src', '']);
     });
 });
 

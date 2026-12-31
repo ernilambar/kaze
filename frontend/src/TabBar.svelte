@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { OpenDocument } from './document';
     import { fileIcon } from './fileIcons';
-    import { tabNameDetails } from './tabs';
+    import { pinnedTabLabels, tabNameDetails } from './tabs';
 
     interface Props {
         tabs: OpenDocument[];
@@ -54,11 +54,59 @@
         return tab.path !== '' ? tab.path : `${tab.name} (unsaved)`;
     }
 
-    // compactName is the pinned tab's label: the first three characters, split
-    // by code point so a multi-byte character is never cut in half. The full
-    // name stays in the tooltip and the accessible label.
-    function compactName(tab: OpenDocument): string {
-        return Array.from(tab.name).slice(0, 3).join('');
+    // A pinned tab shows a short label; the full name stays in the tooltip and
+    // the accessible label.
+    const pinnedLabels = $derived(pinnedTabLabels(tabs));
+
+    // The strip scrolls once its tabs outgrow it, so the active tab is brought
+    // back into view whenever it changes. A document tab stays marked active
+    // behind the search results, which are always the last tab.
+    let strip = $state<HTMLElement | null>(null);
+    $effect(() => {
+        void activeId;
+        void searchActive;
+        strip
+            ?.querySelector(searchActive ? '.tab:last-child' : '.tab--active')
+            ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+
+    // hiddenBefore and hiddenAfter say which edges have tabs scrolled out of
+    // sight; the strip fades there, since its scrollbar is hidden.
+    let hiddenBefore = $state(false);
+    let hiddenAfter = $state(false);
+
+    function measureOverflow(): void {
+        if (strip === null) {
+            return;
+        }
+        hiddenBefore = strip.scrollLeft > 0;
+        hiddenAfter = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1;
+    }
+
+    // Tabs opening, closing or renaming and the icons toggling change the
+    // strip's content width, and a window or sidebar resize changes the room
+    // it has.
+    $effect(() => {
+        void tabs;
+        void searchOpen;
+        void showIcons;
+        measureOverflow();
+    });
+    $effect(() => {
+        if (strip === null) {
+            return;
+        }
+        const observer = new ResizeObserver(measureOverflow);
+        observer.observe(strip);
+        return () => observer.disconnect();
+    });
+
+    // A mouse wheel only scrolls vertically, so the strip turns that into its
+    // own horizontal scroll.
+    function scrollStrip(event: WheelEvent): void {
+        if (strip !== null && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            strip.scrollLeft += event.deltaY;
+        }
     }
 
     // draggedId is the tab being dragged; dropTarget is the tab whose left or
@@ -163,6 +211,11 @@
 {#if tabs.length > 0 || searchOpen}
     <div
         class="tabs"
+        class:tabs--hidden-before={hiddenBefore}
+        class:tabs--hidden-after={hiddenAfter}
+        bind:this={strip}
+        onscroll={measureOverflow}
+        onwheel={scrollStrip}
         role="tablist"
         tabindex="-1"
         aria-label="Open files"
@@ -206,7 +259,7 @@
                     aria-label={tab.pinned ? tab.name : undefined}
                     title={tab.deleted ? `${label(tab)} (deleted)` : label(tab)}
                     onclick={() => onSelect(tab.id)}
-                ><span class="tab__name">{tab.pinned ? compactName(tab) : tab.name}</span>{#if detail !== '' && !tab.pinned}<span class="tab__detail">{detail}</span>{/if}</button>
+                ><span class="tab__name">{tab.pinned ? (pinnedLabels.get(tab.id) ?? tab.name) : tab.name}</span>{#if detail !== '' && !tab.pinned}<span class="tab__detail" style:min-width={`${Math.min(detail.length, 3)}ch`}>{detail}</span>{/if}</button>
                 {#if tab.deleted}
                     <span
                         class="tab__dot tab__dot--deleted"
@@ -285,6 +338,8 @@
         overflow-x: auto;
         overflow-y: hidden;
         scrollbar-width: none;
+        /* Keeps a tab scrolled into view clear of the edge fade. */
+        scroll-padding-inline: 28px;
         -webkit-user-select: none;
         user-select: none;
     }
@@ -293,11 +348,31 @@
         display: none;
     }
 
+    .tabs--hidden-before,
+    .tabs--hidden-after {
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 var(--fade-before, 0px),
+            #000 calc(100% - var(--fade-after, 0px)),
+            transparent
+        );
+    }
+
+    .tabs--hidden-before {
+        --fade-before: 28px;
+    }
+
+    .tabs--hidden-after {
+        --fade-after: 28px;
+    }
+
     .tab {
         display: flex;
         align-items: stretch;
-        flex: 0 1 auto;
-        min-width: 0;
+        /* A tab is as wide as its label, up to the cap; the strip scrolls
+           instead of squeezing the labels away. */
+        flex: 0 0 auto;
         max-width: 220px;
         border-right: 1px solid var(--border);
         color: var(--fg-muted);
@@ -409,11 +484,11 @@
     }
 
     /* The folder hint gives up its width first, so the file name keeps its
-       space; the tooltip still carries the whole path. It inherits the tab's
-       colour and fades, so it stays dimmer than the name in both states. */
+       space, but it stops at the inline minimum so namesakes never look alike;
+       the tooltip still carries the whole path. It inherits the tab's colour
+       and fades, so it stays dimmer than the name in both states. */
     .tab__detail {
         flex: 0 1000 auto;
-        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         color: inherit;

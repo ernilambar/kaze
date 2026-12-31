@@ -16,10 +16,10 @@ export function findDocumentByPath(
 
 // tabNameDetails returns the folder detail each tab shows beside its name, so
 // two tabs holding files of the same name can be told apart. The detail is the
-// shortest trailing directory path that is unique among the tabs sharing that
-// name: README.md under docs and under guide shows one folder each, and only a
-// deeper tree needs more of the path. A name that is already unique, and a
-// buffer with no file behind it, gets no entry.
+// shortest trailing directory path that no other tab sharing the name has:
+// README.md under docs and under guide shows one folder each, and only the
+// tabs whose folders repeat need more of the path. A name that is already
+// unique, and a buffer with no file behind it, gets no entry.
 export function tabNameDetails(tabs: readonly OpenDocument[]): Map<string, string> {
     const details = new Map<string, string>();
     const groups = new Map<string, OpenDocument[]>();
@@ -31,6 +31,9 @@ export function tabNameDetails(tabs: readonly OpenDocument[]): Map<string, strin
             group.push(tab);
         }
     }
+
+    const trailing = (segments: string[], depth: number): string =>
+        (segments.length <= depth ? segments : segments.slice(-depth)).join('/');
 
     for (const group of groups.values()) {
         if (group.length < 2) {
@@ -44,21 +47,47 @@ export function tabNameDetails(tabs: readonly OpenDocument[]): Map<string, strin
                 .slice(0, -1),
         );
         const deepest = Math.max(...folders.map((segments) => segments.length));
-        for (let depth = 1; depth <= deepest; depth++) {
-            const labels = folders.map((segments) =>
-                (segments.length <= depth ? segments : segments.slice(-depth)).join('/'),
-            );
-            if (new Set(labels).size === labels.length) {
-                group.forEach((tab, index) => {
-                    if (labels[index] !== '') {
-                        details.set(tab.id, labels[index]);
+        group.forEach((tab, index) => {
+            for (let depth = 1; depth <= deepest; depth++) {
+                const own = trailing(folders[index], depth);
+                if (folders.every((other, at) => at === index || trailing(other, depth) !== own)) {
+                    if (own !== '') {
+                        details.set(tab.id, own);
                     }
-                });
-                break;
+                    break;
+                }
             }
-        }
+        });
     }
     return details;
+}
+
+const COMPACT_LENGTH = 3;
+
+// pinnedTabLabels returns the short label of each pinned tab: the first three
+// characters of its name, or as many more as it takes to differ from the other
+// pinned names, ignoring case. Names are split by grapheme, so a character
+// built from several code points is never cut apart.
+export function pinnedTabLabels(tabs: readonly OpenDocument[]): Map<string, string> {
+    const labels = new Map<string, string>();
+    const pinned = tabs.filter((tab) => tab.pinned);
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    for (const tab of pinned) {
+        const others = pinned
+            .filter((other) => other !== tab && other.name !== tab.name)
+            .map((other) => other.name.toLowerCase());
+        const graphemes = Array.from(segmenter.segment(tab.name), (part) => part.segment);
+        let length = Math.min(COMPACT_LENGTH, graphemes.length);
+        while (length < graphemes.length) {
+            const prefix = graphemes.slice(0, length).join('').toLowerCase();
+            if (!others.some((name) => name.startsWith(prefix))) {
+                break;
+            }
+            length++;
+        }
+        labels.set(tab.id, graphemes.slice(0, length).join(''));
+    }
+    return labels;
 }
 
 // openDocumentTab returns tabs with document appended, unless a tab for the

@@ -77,6 +77,7 @@ const VIEW_COMMANDS: readonly Command[] = [
 const TAB_COMMANDS: readonly Command[] = [
     { id: 'next-tab', name: 'Next Tab', detail: 'Go' },
     { id: 'previous-tab', name: 'Previous Tab', detail: 'Go' },
+    { id: 'show-open-tabs', name: 'Open Tabs…', detail: 'Go' },
     { id: 'reopen-closed-tab', name: 'Reopen Closed Tab', detail: 'File' },
     { id: 'toggle-pin-tab', name: 'Pin/Unpin Tab', detail: 'Go' },
     ...Array.from({ length: 9 }, (_, index) => ({

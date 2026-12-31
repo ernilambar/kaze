@@ -91,6 +91,7 @@
         rankFileRows,
         toQuickOpenFiles,
         toRecentItems as toRecentPaletteItems,
+        toTabItems as toTabPaletteItems,
         type QuickOpenFile,
     } from './quickOpen';
     import {
@@ -152,6 +153,9 @@
     let quickOpenTruncated = $state(false);
     let commandPalette = $state(false);
     let recentOpen = $state(false);
+    // tabsOpen is the Open Tabs palette: every tab of this window, for when
+    // the strip holds more than it can show.
+    let tabsOpen = $state(false);
     // workspaceOpen is the Open Recent Workspace palette: the workspace files
     // already opened, so a switch needs no file picker.
     let workspaceOpen = $state(false);
@@ -497,6 +501,7 @@
     async function showQuickOpen(): Promise<void> {
         commandPalette = false;
         recentOpen = false;
+        tabsOpen = false;
         workspaceOpen = false;
         languagePalette = false;
         indentationPalette = false;
@@ -550,6 +555,7 @@
         }
         quickOpen = false;
         recentOpen = false;
+        tabsOpen = false;
         commandPalette = false;
         indentationPalette = false;
         workspaceOpen = false;
@@ -580,6 +586,7 @@
         }
         quickOpen = false;
         recentOpen = false;
+        tabsOpen = false;
         commandPalette = false;
         languagePalette = false;
         workspaceOpen = false;
@@ -606,6 +613,7 @@
     function showCommandPalette(): void {
         quickOpen = false;
         recentOpen = false;
+        tabsOpen = false;
         workspaceOpen = false;
         languagePalette = false;
         indentationPalette = false;
@@ -673,6 +681,7 @@
         closeActiveTab: () => documents.closeActiveTabFromKeyboard(),
         goToTab: documents.goToTab,
         stepTab: documents.stepTab,
+        showOpenTabs,
         reopenClosedTab: () => void documents.reopenClosedTab(),
         togglePinTab: documents.togglePinTab,
         closeAllTabs: () => void closeAllTabs(),
@@ -841,6 +850,7 @@
         quickOpen = false;
         commandPalette = false;
         workspaceOpen = false;
+        tabsOpen = false;
         languagePalette = false;
         indentationPalette = false;
         ctx.searchActive = false;
@@ -855,12 +865,31 @@
         return rankCandidates(query, recentItems);
     }
 
+    function showOpenTabs(): void {
+        if (ctx.tabs.length === 0) {
+            ctx.notice = 'No open tabs.';
+            return;
+        }
+        quickOpen = false;
+        commandPalette = false;
+        recentOpen = false;
+        workspaceOpen = false;
+        languagePalette = false;
+        indentationPalette = false;
+        tabsOpen = true;
+    }
+
+    function rankOpenTabs(query: string): PaletteItem[] {
+        return rankAll(query, toTabPaletteItems(ctx.tabs, ctx.folders));
+    }
+
     // showSwitchWorkspace opens the palette before the list is read, then fills
     // it as the read lands, so a slow disk does not delay the input.
     async function showSwitchWorkspace(): Promise<void> {
         quickOpen = false;
         commandPalette = false;
         recentOpen = false;
+        tabsOpen = false;
         languagePalette = false;
         indentationPalette = false;
         ctx.searchActive = false;
@@ -914,6 +943,7 @@
         quickOpen = false;
         commandPalette = false;
         recentOpen = false;
+        tabsOpen = false;
         workspaceOpen = false;
         languagePalette = false;
         indentationPalette = false;
@@ -1466,6 +1496,20 @@
                 void documents.openFile(path);
             }}
             onClose={closeRecentFiles}
+        />
+    {/if}
+    {#if tabsOpen}
+        <Palette
+            title="Open Tabs"
+            placeholder="Search open tabs"
+            rank={rankOpenTabs}
+            empty="No matching tabs."
+            onSelect={(id) => {
+                tabsOpen = false;
+                ctx.activeId = id;
+                ctx.searchActive = false;
+            }}
+            onClose={() => (tabsOpen = false)}
         />
     {/if}
     {#if workspaceOpen}

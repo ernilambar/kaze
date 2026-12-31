@@ -49,6 +49,7 @@ export interface CommandHandlers {
     closeActiveTab: () => void;
     goToTab: (position: number) => void;
     stepTab: (direction: 1 | -1) => void;
+    showOpenTabs: () => void;
     reopenClosedTab: () => void;
     togglePinTab: () => void;
     closeAllTabs: () => void;
@@ -120,6 +121,7 @@ const COMMAND_TABLE: Record<string, CommandAction> = {
     'toggle-pin-tab': (handlers) => handlers.togglePinTab(),
     'next-tab': (handlers) => handlers.stepTab(1),
     'previous-tab': (handlers) => handlers.stepTab(-1),
+    'show-open-tabs': (handlers) => handlers.showOpenTabs(),
     'move-tab-new-window': (handlers) => handlers.moveTabToNewWindow(),
     refresh: (handlers) => handlers.refreshWorkspace(),
     'toggle-sidebar': (handlers) => handlers.toggleSidebar(),

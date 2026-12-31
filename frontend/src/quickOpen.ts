@@ -1,5 +1,6 @@
 import { ListFiles } from '../bindings/kaze/internal/app/app';
 import { onWindowEvent } from './windowstate';
+import type { OpenDocument } from './document';
 import type { PaletteItem } from './palette';
 import { folderName, isWithin } from './sidebar';
 
@@ -224,6 +225,23 @@ export function toRecentItems(
     roots: readonly string[],
 ): PaletteItem[] {
     return paths.map((path) => toPaletteItem(toQuickOpenFile(path, roots)));
+}
+
+// toTabItems turns the open tabs into palette rows, in strip order. The id is
+// the tab's, so a pick activates that tab; the detail is the folder Quick Open
+// would show, and a buffer with no file behind it has none.
+export function toTabItems(
+    tabs: readonly OpenDocument[],
+    roots: readonly string[],
+): PaletteItem[] {
+    return tabs.map((tab) => {
+        const path = tab.kind === 'diff' ? (tab.sourcePath ?? '') : tab.path;
+        return {
+            id: tab.id,
+            name: tab.name,
+            detail: path === '' ? '' : toQuickOpenFile(path, roots).detail,
+        };
+    });
 }
 
 // rankAll ranks a fixed list in full: the command, language and indentation
