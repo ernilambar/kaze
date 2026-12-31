@@ -58,6 +58,24 @@
         }
     }
 
+    // The webview also sends mouse events when a row moves under a resting
+    // pointer (typing, scrolling), so hover selects only once the pointer
+    // itself has moved.
+    let pointerX = -1;
+    let pointerY = -1;
+
+    function onOptionMouseMove(event: MouseEvent, index: number): void {
+        if (event.screenX === pointerX && event.screenY === pointerY) {
+            return;
+        }
+        const first = pointerX === -1 && pointerY === -1;
+        pointerX = event.screenX;
+        pointerY = event.screenY;
+        if (!first) {
+            selected = index;
+        }
+    }
+
     // Keep the selected row visible when the arrow keys move past the list's
     // scroll viewport.
     $effect(() => {
@@ -100,7 +118,7 @@
                         role="option"
                         aria-selected={index === selected}
                         onclick={() => onSelect(item.id)}
-                        onmouseenter={() => (selected = index)}
+                        onmousemove={(event) => onOptionMouseMove(event, index)}
                         title={item.detail === '' ? item.name : `${item.detail}/${item.name}`}
                     >
                         <span class="palette__name">{item.name}</span>
