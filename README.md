@@ -45,10 +45,10 @@ Details: [docs/cli.md](docs/cli.md).
 
 ## Docs
 
-- [Install](docs/install.md) — Homebrew, manual download, uninstall
-- [Keyboard shortcuts](docs/keymaps.md) — defaults and `keybindings.json`
-- [Settings](docs/settings.md) — `~/Library/Application Support/Kaze/settings.json`
-- [Development](docs/development.md) — build, hot reload, release
+- [Install](docs/install.md) — install, update and uninstall Kaze
+- [Keyboard shortcuts](docs/keymaps.md) — default shortcuts and how to change them
+- [Settings](docs/settings.md) — every option you can customize
+- [Development](docs/development.md) — build Kaze from source and contribute
 
 ## License
 

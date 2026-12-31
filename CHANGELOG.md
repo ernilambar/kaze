@@ -1,5 +1,12 @@
 # Changelog
 
+## X.X.X - YYYY-MM-DD
+- Added: Open Tabs palette to switch between open tabs
+- Changed: Tab strip scrolls instead of squeezing tab titles
+- Fixed: Pinned tabs with similar names get distinct labels
+- Fixed: Same-named tabs show only as much folder path as each needs
+- Fixed: Resting mouse pointer no longer steals the palette selection
+
 ## 0.1.11 - 2026-12-30
 - Added: Syntax highlighting and file icon for Blood files
 - Added: Match highlighting in Find in Files results
