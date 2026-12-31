@@ -1,6 +1,13 @@
 # Kaze
 
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/kaze?label=release)](https://github.com/ernilambar/kaze/releases/latest)
+[![CI](https://github.com/ernilambar/kaze/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ernilambar/kaze/actions/workflows/ci.yml)
+[![Platform](https://img.shields.io/badge/platform-macOS%2015%2B%20%C2%B7%20Apple%20silicon-lightgrey?logo=apple&logoColor=white)](docs/install.md)
+[![License](https://img.shields.io/github/license/ernilambar/kaze)](LICENSE)
+
 A lightweight macOS editor for code and plain text.
+
+![Kaze editor with the folder sidebar and tabs open](docs/screenshot.png)
 
 ## Features
 
