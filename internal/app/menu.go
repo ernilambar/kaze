@@ -230,6 +230,9 @@ func goMenu(m *application.Menu, app *App, b *menuBuilder) {
 	b.item(m, "previous-tab", "Previous Tab", "Ctrl+Shift+Tab", func(*application.Context) {
 		app.emitPreviousTab()
 	})
+	b.item(m, "show-open-tabs", "Open Tabs…", "", func(*application.Context) {
+		app.emitCommand("show-open-tabs")
+	})
 	// Pin/Unpin Tab is Cmd+K Shift+Enter, a chord a native accelerator cannot
 	// hold, so the frontend keybinding runs it.
 	b.item(m, "toggle-pin-tab", "Pin/Unpin Tab", "", func(*application.Context) {
