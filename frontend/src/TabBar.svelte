@@ -58,13 +58,16 @@
     // the accessible label.
     const pinnedLabels = $derived(pinnedTabLabels(tabs));
 
-    // The strip scrolls once its tabs reach their minimum width, so the active
-    // tab is brought back into view whenever it changes.
+    // The strip scrolls once its tabs outgrow it, so the active tab is brought
+    // back into view whenever it changes. A document tab stays marked active
+    // behind the search results, which are always the last tab.
     let strip = $state<HTMLElement | null>(null);
     $effect(() => {
         void activeId;
         void searchActive;
-        strip?.querySelector('.tab--active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        strip
+            ?.querySelector(searchActive ? '.tab:last-child' : '.tab--active')
+            ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
 
     // hiddenBefore and hiddenAfter say which edges have tabs scrolled out of
@@ -80,11 +83,13 @@
         hiddenAfter = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1;
     }
 
-    // Tabs opening, closing or renaming change the strip's content width, and
-    // a window or sidebar resize changes the room it has.
+    // Tabs opening, closing or renaming and the icons toggling change the
+    // strip's content width, and a window or sidebar resize changes the room
+    // it has.
     $effect(() => {
         void tabs;
         void searchOpen;
+        void showIcons;
         measureOverflow();
     });
     $effect(() => {
@@ -333,6 +338,8 @@
         overflow-x: auto;
         overflow-y: hidden;
         scrollbar-width: none;
+        /* Keeps a tab scrolled into view clear of the edge fade. */
+        scroll-padding-inline: 28px;
         -webkit-user-select: none;
         user-select: none;
     }
@@ -363,9 +370,9 @@
     .tab {
         display: flex;
         align-items: stretch;
-        flex: 0 1 auto;
-        /* Below this the strip scrolls instead of squeezing the labels away. */
-        min-width: 120px;
+        /* A tab is as wide as its label, up to the cap; the strip scrolls
+           instead of squeezing the labels away. */
+        flex: 0 0 auto;
         max-width: 220px;
         border-right: 1px solid var(--border);
         color: var(--fg-muted);
@@ -379,8 +386,6 @@
     /* A pinned tab is as wide as its compact label needs, and the group ends
        with a line that sets it apart from the unpinned tabs after it. */
     .tab--pinned {
-        flex-shrink: 0;
-        min-width: 0;
         max-width: none;
     }
 
