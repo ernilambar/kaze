@@ -11,16 +11,16 @@ rest of this guide covers conventions and review.
 
 ## Project layout
 
-| Path | Purpose |
-| --- | --- |
-| `main.go` | Entry point; embeds `frontend/dist` and `build/config.yml`, calls `app.Run` |
-| `internal/app/` | `App` struct, windows, menus, native glue; exported methods become frontend bindings |
-| `internal/<pkg>/` | App-free logic: settings, git, search, documents, file tree, themes |
-| `frontend/src/` | Svelte UI (`App.svelte` and components, `main.ts`, `style.css`) |
-| `frontend/bindings/` | Generated bindings; never edit by hand |
-| `docs/` | User documentation (`settings.md`) and developer documentation (`development.md`) |
-| `build/` | macOS packaging assets (`config.yml` holds product metadata) |
-| `Taskfile.yml` | Build, package and dev tasks (Wails v3) |
+| Path                 | Purpose                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `main.go`            | Entry point; embeds `frontend/dist` and `build/config.yml`, calls `app.Run`          |
+| `internal/app/`      | `App` struct, windows, menus, native glue; exported methods become frontend bindings |
+| `internal/<pkg>/`    | App-free logic: settings, git, search, documents, file tree, themes                  |
+| `frontend/src/`      | Svelte UI (`App.svelte` and components, `main.ts`, `style.css`)                      |
+| `frontend/bindings/` | Generated bindings; never edit by hand                                               |
+| `docs/`              | User documentation (`settings.md`) and developer documentation (`development.md`)    |
+| `build/`             | macOS packaging assets (`config.yml` holds product metadata)                         |
+| `Taskfile.yml`       | Build, package and dev tasks (Wails v3)                                              |
 
 ## Coding guidelines
 
@@ -47,7 +47,7 @@ The application version is defined once, in `build/config.yml`:
 
 ```yaml
 info:
-  version: "0.1.0"
+    version: "0.1.0"
 ```
 
 That value populates the macOS bundle version (`CFBundleShortVersionString` and

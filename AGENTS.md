@@ -28,6 +28,7 @@ go build ./... ; go vet ./... ; go test -race ./... ; gofmt -w .
 ./scripts/dev.sh                    # debug build to /Applications
 ./scripts/bundle.sh                 # release gate + zip
 ./scripts/release.sh v0.1.0         # tag; CI builds
+npx prettier@3 --write "**/*.md"    # format Markdown after edits
 ```
 
 No frontend linter/formatter is configured; don't add one unprompted.
@@ -155,8 +156,8 @@ No frontend linter/formatter is configured; don't add one unprompted.
 - Tests are colocated. Vitest covers pure TS helpers, not Svelte/Monaco/bindings.
 - Version lives in `build/config.yml` (`info.version`); bump it, then run
   `wails3 task common:update:build-assets`.
-- `CHANGELOG.md` is managed with `npx @nilambar/flatlog@3.3.0`: `bullet`, `release`
-  and `next` edit entries; run `npx @nilambar/flatlog@3.3.0 validate` after changes.
+- `CHANGELOG.md` is managed with `npx @nilambar/flatlog@3.4.0`: `bullet`, `release`
+  and `next` edit entries; run `npx @nilambar/flatlog@3.4.0 validate` after changes.
 - macOS document types (Open With) live in `update:build-assets`
   (`build/Taskfile.yml`), applied with `plutil`; leave `fileAssociations` in
   `config.yml` empty.
@@ -176,6 +177,7 @@ go vet ./...
 go test -race ./...
 test -z "$(gofmt -l .)"
 go build ./...
+npx prettier@3 --check "**/*.md"
 ```
 
 Native/Wails changes also need `wails3 task darwin:package` to succeed.

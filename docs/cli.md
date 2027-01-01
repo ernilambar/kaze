@@ -14,15 +14,15 @@ to uninstall.
 
 ## Arguments
 
-| Argument | Result |
-| --- | --- |
-| A file | Opens in a tab, or focuses the existing one. |
-| A folder | Becomes a saved sidebar root. |
-| A missing path | Reported in the status bar; the rest still open. |
-| `-h`, `--help` | Prints usage and exits. |
-| `-v`, `--version` | Prints the version and exits. |
-| `-n`, `--new-window` | Opens the arguments in a new window. |
-| `--` | Treats everything after it as a path. |
+| Argument             | Result                                           |
+| -------------------- | ------------------------------------------------ |
+| A file               | Opens in a tab, or focuses the existing one.     |
+| A folder             | Becomes a saved sidebar root.                    |
+| A missing path       | Reported in the status bar; the rest still open. |
+| `-h`, `--help`       | Prints usage and exits.                          |
+| `-v`, `--version`    | Prints the version and exits.                    |
+| `-n`, `--new-window` | Opens the arguments in a new window.             |
+| `--`                 | Treats everything after it as a path.            |
 
 Other flags are ignored. Relative paths resolve from the current directory.
 
